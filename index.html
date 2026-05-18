@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Permissions-Policy" content="geolocation=(), microphone=(), camera=()" />
+  <title>Sistema de Ocorrências Acadêmicas — demo pública endurecida</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">Segurança da Informação</p>
+      <h1>Sistema de Ocorrências Acadêmicas</h1>
+      <p class="subtitle">Versão pública para demonstração estática em GitHub Pages</p>
+    </div>
+
+    <div class="topbar-actions">
+      <span id="sessionBadge" class="badge muted">Sessão não iniciada</span>
+      <button id="logoutBtn" class="btn secondary hidden" type="button">Sair</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section id="loginView" class="card login-card">
+      <div>
+        <p class="eyebrow">Acesso</p>
+        <h2>Entrar no sistema</h2>
+        <p class="muted-text">
+          Use um dos usuários de demonstração para acessar o painel.
+        </p>
+      </div>
+
+      <form id="loginForm" class="form-grid">
+        <label>
+          E-mail
+          <input id="email" type="email" placeholder="aluno@demo.local" autocomplete="off" required />
+        </label>
+
+        <label>
+          Senha
+          <input id="password" type="password" placeholder="Digite sua senha" autocomplete="off" required />
+        </label>
+
+        <button class="btn primary span-2" type="submit">Entrar</button>
+      </form>
+
+      <div class="credentials-box">
+        <p class="eyebrow">Credenciais de demonstração</p>
+        <ul class="credentials-list">
+          <li><strong>Aluno:</strong> aluno@demo.local / aluno123</li>
+          <li><strong>Professor:</strong> professor@demo.local / professor123</li>
+          <li><strong>Administrador:</strong> admin@demo.local / admin123</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="appView" class="hidden">
+      <section class="grid two">
+        <article class="card">
+          <p class="eyebrow">Sessão atual</p>
+          <h2 id="currentUserName">—</h2>
+          <p id="currentUserDetails" class="muted-text">—</p>
+
+        </article>
+
+        <article class="card">
+          <p class="eyebrow">Ações rápidas</p>
+          <h2>Ferramentas do painel</h2>
+          <div class="actions">
+            <button id="exportBtn" class="btn secondary" type="button">Exportar visão atual</button>
+            <button id="clearLogsBtn" class="btn secondary" type="button">Limpar logs locais</button>
+            <button id="resetBtn" class="btn danger" type="button">Restaurar base demo</button>
+          </div>
+          <p class="helper-text">Exportação mínima, com dados mascarados e sem sessão, token, usuários ou cópia integral do armazenamento.</p>
+        </article>
+      </section>
+
+      <section class="grid two">
+        <article class="card">
+          <p class="eyebrow">Nova ocorrência</p>
+          <h2>Registrar ocorrência acadêmica</h2>
+
+          <form id="occurrenceForm" class="form-grid" novalidate>
+            <label>
+              Nome do aluno
+              <input id="studentName" type="text" maxlength="80" placeholder="Ex.: João da Silva" autocomplete="off" />
+            </label>
+
+            <label>
+              Matrícula
+              <input id="studentId" type="text" maxlength="12" inputmode="numeric" placeholder="Ex.: 202400123" autocomplete="off" />
+            </label>
+
+            <label>
+              CPF
+              <input id="studentCpf" type="text" maxlength="14" inputmode="numeric" placeholder="Ex.: 000.000.000-00" autocomplete="off" />
+            </label>
+
+            <label>
+              E-mail pessoal
+              <input id="studentEmail" type="email" maxlength="120" placeholder="aluno@email.com" autocomplete="off" />
+            </label>
+
+            <label>
+              Telefone
+              <input id="studentPhone" type="text" maxlength="16" inputmode="tel" placeholder="(00) 00000-0000" autocomplete="off" />
+            </label>
+
+            <label>
+              Tipo de ocorrência
+              <select id="category" required>
+                <option value="Nota">Nota</option>
+                <option value="Frequência">Frequência</option>
+                <option value="Comportamento">Comportamento</option>
+                <option value="Solicitação administrativa">Solicitação administrativa</option>
+                <option value="Outro">Outro</option>
+              </select>
+            </label>
+
+            <label>
+              Prioridade
+              <select id="priority" required>
+                <option value="Baixa">Baixa</option>
+                <option value="Média">Média</option>
+                <option value="Alta">Alta</option>
+                <option value="Crítica">Crítica</option>
+              </select>
+            </label>
+
+            <label class="span-2">
+              Descrição da ocorrência
+              <textarea id="description" rows="5" maxlength="600" placeholder="Descreva o ocorrido..."></textarea>
+            </label>
+
+            <label class="span-2">
+              Observação interna
+              <textarea id="internalNote" rows="3" maxlength="300" placeholder="Informação visível apenas para professor/admin na demo."></textarea>
+            </label>
+
+            <label class="check span-2">
+              <input id="privacyAck" type="checkbox" />
+              Confirmo que posso registrar estes dados e que o sistema armazenará apenas versões mascaradas dos campos sensíveis.
+            </label>
+
+            <button class="btn primary span-2" type="submit">Salvar ocorrência</button>
+          </form>
+        </article>
+
+        <article class="card">
+          <p class="eyebrow">Busca</p>
+          <h2>Pesquisar registros</h2>
+
+          <label>
+            Termo de busca
+            <input id="search" type="search" maxlength="80" placeholder="Nome, matrícula, tipo, status ou descrição..." autocomplete="off" />
+          </label>
+
+          <div class="summary">
+            <div>
+              <strong id="totalOccurrences">0</strong>
+              <span>ocorrências visíveis</span>
+            </div>
+            <div>
+              <strong id="criticalOccurrences">0</strong>
+              <span>críticas</span>
+            </div>
+          </div>
+
+          <div class="notice compact">
+            A busca foi limitada a campos operacionais visíveis. CPF, e-mail, telefone e metadados internos não entram no índice de pesquisa pública.
+          </div>
+        </article>
+      </section>
+
+      <section class="card">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Registros</p>
+            <h2>Ocorrências cadastradas</h2>
+          </div>
+          <span id="lastUpdate" class="badge">—</span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Aluno</th>
+                <th>Documento</th>
+                <th>Contato</th>
+                <th>Tipo</th>
+                <th>Prioridade</th>
+                <th>Status</th>
+                <th>Descrição</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="occurrencesTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Auditoria local</p>
+            <h2>Logs resumidos</h2>
+          </div>
+          <span class="badge muted">sem dados sensíveis</span>
+        </div>
+
+        <div class="notice compact">
+          Os logs desta versão são apenas locais e resumidos.
+        </div>
+
+        <div id="auditLog" class="log-list"></div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>
+     Protótipo estático para atividade prática. Publicável em GitHub Pages.
+    </p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
